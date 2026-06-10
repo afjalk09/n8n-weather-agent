@@ -1,0 +1,141 @@
+{
+  "name": "WeatherAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -432,
+        -16
+      ],
+      "id": "db3af2f0-0b46-4efb-a7ae-e1eab6ecfccd",
+      "name": "When chat message received",
+      "webhookId": "cbf8a26b-f0ea-46b7-a642-9f2f61a0fe00"
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 512
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -368,
+        192
+      ],
+      "id": "afa59d84-a072-45ac-b2d0-be399076edac",
+      "name": "Google Gemini Chat Model",
+      "notesInFlow": false,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "1Z4kuA9jxVWdy7cE",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use this tool to get current weather for a city.\nAlways extract the city name from the user's message and pass it as the city parameter.",
+        "url": "=https://api.openweathermap.org/data/2.5/weather?q={{$fromAI(\"city\")}}&appid=d7180b03a00309e9e7d398a26527e260 ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -64,
+        192
+      ],
+      "id": "f5928e0f-692d-4631-9cf0-3f89e66ee37a",
+      "name": "get_Weather"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = items[0].json.body || items[0].json;\n\nif (!data.main) {\n  return [\n    {\n      json: {\n        output: \"Weather data not found\",\n        debug: data\n      }\n    }\n  ];\n}\n\nconst pretty = `\n🌤 Weather Report for ${data.name}\n\n🌡 Temperature: ${data.main.temp}°C\n☁️ Condition: ${data.weather[0].description}\n💧 Humidity: ${data.main.humidity}%\n🌬 Wind Speed: ${data.wind.speed} m/s\n🔵 Pressure: ${data.main.pressure} hPa\n`;\n\nreturn [\n  {\n    json: {\n      output: pretty\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        144,
+        0
+      ],
+      "id": "151613e2-afa2-4d1e-bb2c-c78ab1a3adb4",
+      "name": "Results View"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -224,
+        -16
+      ],
+      "id": "2fc02784-0077-4d77-a768-5c420a116f02",
+      "name": "Weather Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_Weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "Weather Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weather Agent": {
+      "main": [
+        [
+          {
+            "node": "Results View",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09aead6b-cd66-48a8-b1f0-453bf61a540e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d8f0ff8d005156784064bfc43e9038a1dee33b9baf0bc6b1b9b49ca3964db683"
+  },
+  "id": "J3gbbU8acsQxKmGs",
+  "tags": []
+}
