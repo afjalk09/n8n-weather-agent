@@ -40,7 +40,7 @@
     {
       "parameters": {
         "toolDescription": "Use this tool to get current weather for a city.\nAlways extract the city name from the user's message and pass it as the city parameter.",
-        "url": "=https://api.openweathermap.org/data/2.5/weather?q={{$fromAI(\"city\")}}&appid=d7180b03a00309e9e7d398a26527e260 ",
+        "url": "=https://api.openweathermap.org/data/2.5/weather?q={{$fromAI(\"city\")}}&appid=yourapikey ",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequestTool",
